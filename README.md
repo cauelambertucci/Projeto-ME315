@@ -11,7 +11,7 @@
 ## Links
 
 - **Repositório:** <https://github.com/cauelambertucci/Projeto-ME315>
-- **Site (app Shiny): <https://connect.posit.cloud/caulambertucci/content/01a1fc2a-9c3a-b77e-2acd-8291dcb531a5>
+- **Site (app Shiny):** <https://connect.posit.cloud/caulambertucci/content/01a1fc2a-9c3a-b77e-2acd-8291dcb531a5>
 
 ## O que o app faz
 
