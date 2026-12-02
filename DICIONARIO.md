@@ -24,7 +24,6 @@ projeto/
 
 O arquivo `banco_edital.db` nasce do `dbConnect()` do primeiro chunk: se não existir, o SQLite cria. Cada Knit **recria o banco do zero**.
 
-(A consulta da comissão está embutida em `R/funcoes_banco.R`: o projeto **não usa** pasta `sql/`.)
 
 O app abre o banco com `conectar_banco()` (padrão: `"banco_edital.db"`).
 
