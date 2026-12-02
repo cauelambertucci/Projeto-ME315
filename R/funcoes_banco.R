@@ -6,10 +6,8 @@
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
-DIR_SQL <- "sql"   # pasta com os .sql (relativa a raiz do projeto)
-
-# Consulta da COMISSAO (casa artigos com revistas, escolhe os melhores, soma e compara com a meta).
-# Fica aqui dentro para o app NAO depender da pasta sql/. {{N_ANOS}} e trocado por 4, 5 ou 6.
+# Consulta da avaliacao: casa artigos com revistas, escolhe os melhores, soma e
+# compara com a meta. {{N_ANOS}} e trocado por 4, 5 ou 6.
 # Espera a tabela temporaria tmp_artigo (criada por avaliar_artigos()).
 SQL_AVALIAR_ARTIGOS <- "
 WITH
@@ -109,25 +107,6 @@ normalizar_issn <- function(x) {
 }
 
 # ---------------------------------------------------------------------
-# Execucao de arquivos .sql (usado no build)
-# Tira comentarios "--" e executa comando a comando (divide em ";").
-# ---------------------------------------------------------------------
-executar_sql_arquivo <- function(con, caminho) {
-  linhas <- readLines(caminho, encoding = "UTF-8", warn = FALSE)
-  linhas <- sub("--.*$", "", linhas)
-  cmds <- trimws(strsplit(paste(linhas, collapse = "\n"), ";", fixed = TRUE)[[1]])
-  cmds <- cmds[nzchar(cmds)]
-  for (cmd in cmds) DBI::dbExecute(con, cmd)
-  invisible(length(cmds))
-}
-
-# le uma consulta (um unico SELECT) de um arquivo, sem o ";" final
-ler_consulta <- function(caminho) {
-  txt <- paste(readLines(caminho, encoding = "UTF-8", warn = FALSE), collapse = "\n")
-  sub(";\\s*$", "", txt)
-}
-
-# ---------------------------------------------------------------------
 # Conexao
 # ---------------------------------------------------------------------
 # Somente leitura (o app nunca altera o banco). bigint = "numeric" faz o
@@ -158,45 +137,7 @@ listar_areas <- function(con) {
 }
 
 # ---------------------------------------------------------------------
-# VISAO DO DOCENTE
-# ---------------------------------------------------------------------
-
-# Autocompletar: todas as palavras digitadas precisam aparecer no titulo.
-# Devolve: sourceid, titulo, n_anos, p, percentil_max, quartil, melhor_area,
-#          classificada, conta_pontos
-buscar_revista <- function(con, texto, n_anos = NULL, limite = 15) {
-  n_anos <- as.integer(n_anos %||% ler_parametros(con)$n_anos_padrao)
-  q <- normalizar_texto(texto)
-  palavras <- strsplit(q, " ", fixed = TRUE)[[1]]
-  palavras <- palavras[nzchar(palavras)]
-  if (length(palavras) == 0) return(data.frame())
-  cond <- paste(rep("titulo_norm LIKE ?", length(palavras)), collapse = " AND ")
-  sql <- sprintf(
-    "SELECT sourceid, titulo, n_anos, p, percentil_max, quartil, melhor_area,
-            classificada, conta_pontos
-     FROM v_revista_nota
-     WHERE n_anos = %d AND %s
-     ORDER BY CASE WHEN titulo_norm = ? THEN 0 WHEN titulo_norm LIKE ? THEN 1 ELSE 2 END,
-              p DESC, titulo
-     LIMIT %d", n_anos, cond, as.integer(limite))
-  params <- c(as.list(paste0("%", palavras, "%")), list(q), list(paste0(q, "%")))
-  DBI::dbGetQuery(con, sql, params = params)
-}
-
-# Nota da revista em CADA area (+ qual e a melhor).
-# Devolve: area, percentil_max (0-100), p (0-1), ano_percentil_max, e_melhor_area
-notas_por_area <- function(con, sourceid, n_anos = NULL) {
-  n_anos <- as.integer(n_anos %||% ler_parametros(con)$n_anos_padrao)
-  DBI::dbGetQuery(con,
-    "SELECT area, percentil_max, p, ano_percentil_max, e_melhor_area
-     FROM v_revista_area
-     WHERE sourceid = ? AND n_anos = ?
-     ORDER BY p DESC, area",
-    params = list(sourceid, n_anos))
-}
-
-# ---------------------------------------------------------------------
-# VISAO DA COMISSAO
+# Avaliacao dos artigos
 # ---------------------------------------------------------------------
 
 # artigos: data.frame com colunas  titulo, ano, revista, issn
@@ -221,7 +162,7 @@ preparar_artigos <- function(artigos) {
 # Aplica a regra do edital: 4 melhores artigos, soma dos p >= corte, compara com a meta.
 # n_anos = tamanho do periodo (4 padrao, 5 ou 6 se o Artigo Y estender).
 # Devolve list(detalhe = data.frame (1 linha por artigo), resumo = list(...))
-avaliar_artigos <- function(con, artigos, n_anos = NULL, dir_sql = DIR_SQL) {
+avaliar_artigos <- function(con, artigos, n_anos = NULL) {
   prm <- ler_parametros(con)
   n_anos <- as.integer(n_anos %||% prm$n_anos_padrao)
   jan <- listar_janelas(con)
@@ -236,8 +177,7 @@ avaliar_artigos <- function(con, artigos, n_anos = NULL, dir_sql = DIR_SQL) {
   DBI::dbWriteTable(con, "tmp_artigo", art, temporary = TRUE, overwrite = TRUE)
   on.exit(try(DBI::dbRemoveTable(con, "tmp_artigo"), silent = TRUE), add = TRUE)
 
-  sql <- SQL_AVALIAR_ARTIGOS   # (dir_sql nao e mais usado; mantido por compatibilidade)
-  sql <- gsub("{{N_ANOS}}", n_anos, sql, fixed = TRUE)   # n_anos e inteiro ja validado acima
+  sql <- gsub("{{N_ANOS}}", n_anos, SQL_AVALIAR_ARTIGOS, fixed = TRUE)   # n_anos ja validado acima
   det <- DBI::dbGetQuery(con, sql)
 
   soma <- if (nrow(det)) det$soma[1] else 0

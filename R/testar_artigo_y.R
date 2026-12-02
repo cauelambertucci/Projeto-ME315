@@ -1,20 +1,15 @@
 # =====================================================================
 # testar_artigo_y.R  -  Confere se o Artigo Y esta funcionando
-# Rodar da RAIZ do projeto (depois de gerar o sjr.db):
+# Rodar da raiz do projeto, com o banco_edital.db na pasta:
 #   source("R/testar_artigo_y.R")
-# Se tudo estiver certo, termina com "TODOS OS TESTES PASSARAM".
-# Se algum falhar, para e diz qual (copie a mensagem e mande).
+# Termina com "TODOS OS TESTES PASSARAM"; se um teste falhar, para e diz qual.
 # =====================================================================
 
 suppressPackageStartupMessages({ library(DBI); library(RSQLite) })
 source("R/funcoes_banco.R", encoding = "UTF-8")
 source("R/periodo_artigo_y.R", encoding = "UTF-8")
 
-arq <- c("banco_edital.db", "sjr.db")
-arq <- arq[file.exists(arq)][1]
-if (is.na(arq)) stop("Nao achei banco_edital.db nem sjr.db nesta pasta. Gere o banco primeiro.")
-message("Usando o banco: ", arq)
-con <- conectar_banco(arq)
+con <- conectar_banco("banco_edital.db")
 
 chk <- function(nome, cond) {
   if (!isTRUE(cond)) {

@@ -93,7 +93,7 @@ server <- function(input, output, session) {
   con <- conectar_banco()                       # uma conexao por sessao
   onStop(function() DBI::dbDisconnect(con))
 
-  periodo <- periodo_server("per", con)          # Artigo Y (modulo do grupo)
+  periodo <- periodo_server("per", con)          # Artigo Y (R/modulo_periodo.R)
 
   artigos <- reactive({
     req(input$arquivo)

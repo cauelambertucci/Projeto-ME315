@@ -4,16 +4,15 @@
 #
 # Precisa de: shiny, R/funcoes_banco.R e R/periodo_artigo_y.R carregados.
 #
-# No app:
+# Uso (como no app.R):
 #   ui:      periodo_ui("per")
-#   server:  con <- conectar_banco("sjr.db")            # uma conexao por sessao
+#   server:  con <- conectar_banco("banco_edital.db")   # uma conexao por sessao
 #            onStop(function() DBI::dbDisconnect(con))
-#            per <- periodo_server("per", con)           # reactive
-#            observeEvent(input$avaliar, {
-#              p <- per()
-#              if (!p$valido) return()                   # a caixinha ja mostra o erro
-#              res <- avaliar_artigos(con, artigos, n_anos = p$n_anos)
-#              ...
+#            periodo <- periodo_server("per", con)       # reactive
+#            resultado <- reactive({
+#              per <- periodo()
+#              req(per$valido)                           # a caixa ja mostra o erro
+#              avaliar_lattes(con, artigos(), per$n_anos)
 #            })
 # =====================================================================
 

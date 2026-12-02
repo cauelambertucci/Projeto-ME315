@@ -4,7 +4,7 @@ Um banco SQLite, `banco_edital.db` (SJR + regras do edital), aberto **somente le
 
 ---
 
-## Parte 1 — `banco_edital.db` (pronto; não alterar o esquema)
+## Parte 1 — `banco_edital.db`
 
 ### Como gerar o banco
 
@@ -90,11 +90,9 @@ Para mudar qualquer valor (corte, meta, ano final, nº de artigos), edite o `INS
 |---|---|
 | `conectar_banco()` | conexão somente leitura (`sourceid` volta como número) |
 | `ler_parametros(con)` / `listar_janelas(con)` / `listar_areas(con)` | regras, períodos e áreas |
-| `buscar_revista(con, texto, n_anos)` | autocompletar por título |
-| `notas_por_area(con, sourceid, n_anos)` | nota em cada área + melhor |
 | `preparar_artigos(df)` | normaliza o que vem do Lattes (e remove duplicatas título+ano) |
 | `avaliar_artigos(con, artigos, n_anos)` | casa artigos × revistas, escolhe os 4 melhores, soma e compara com a meta |
-| `normalizar_texto()` / `normalizar_issn()` | **use as mesmas** em qualquer lugar que compare título/ISSN |
+| `normalizar_texto()` / `normalizar_issn()` | normalizam título e ISSN do mesmo jeito no banco e no app |
 | `calcular_periodo(con, n_parentalidade, pcd, meses_licenca_medica)` | Artigo Y: `n_anos`, `ano_ini`, `ano_fim`, `detalhe` (motivo/anos), `avisos`, `limitado`, `valido`, `erros` |
 | `avaliar_com_licencas(...)` | calcula o período e avalia |
 | `meses_entre_datas(inicio, fim)` | datas de licença → meses |
@@ -106,7 +104,7 @@ Para mudar qualquer valor (corte, meta, ano final, nº de artigos), edite o `INS
 
 Parentalidade +2 anos **por licença**; PcD +1 ano (uma vez); licença médica + a duração (várias somam). As situações **somam, sem teto**, e o total extra é arredondado **para cima** em anos inteiros. A base vai de 2020 a 2025: acima de 6 anos o sistema usa 6 e avisa.
 
-### Armadilhas já tratadas (não refazer no app)
+### Cuidados já tratados no código
 
 - `sourceid` passa de 2³¹: **não use `as.integer()`**; use `conectar_banco()` (`bigint = "numeric"`).
 - ISSN é **texto** (`"09700358"` perderia o zero se virasse número).

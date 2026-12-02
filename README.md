@@ -1,12 +1,12 @@
 # Credenciamento Docente PPGE — ME315
 
-> Este arquivo tem o mesmo conteúdo do `README.qmd`.
-
 ## Integrantes
 
-- NOME 1
-- NOME 2
-- NOME 3
+- Cauê Esteves Lambertucci - 296094
+- Alessandro Silva - 236928
+- Lucas Medeiros - 266580
+- Guilherme Eiki - 
+
 
 ## Links
 

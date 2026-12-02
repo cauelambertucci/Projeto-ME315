@@ -3,13 +3,11 @@
 #
 # Uso (depois de carregar o banco):
 #   source("R/funcoes_banco.R"); source("R/periodo_artigo_y.R")
-#   con <- conectar_banco("sjr.db")
+#   con <- conectar_banco("banco_edital.db")
 #   per <- calcular_periodo(con, n_parentalidade = 1, pcd = FALSE, meses_licenca_medica = 8)
 #   res <- avaliar_artigos(con, artigos, n_anos = per$n_anos)
 # ou direto:
 #   res <- avaliar_com_licencas(con, artigos, n_parentalidade = 1, meses_licenca_medica = 8)
-#
-# Se aparecer caractere estranho nas mensagens, use  source(..., encoding = "UTF-8").
 # =====================================================================
 
 # Regras (valores ficam na tabela `parametro`. Se o banco for antigo e a chave
@@ -17,7 +15,7 @@
 #   periodo padrao ............ 4 anos                     (n_anos_padrao)
 #   parentalidade ............. +2 anos POR licenca (50%)   (ext_parentalidade_anos)
 #   deficiencia (PcD) ......... +1 ano, uma vez             (ext_pcd_anos)
-#                               (edital diz 50% mas "ate 5 anos": pendencia 5)
+#                               (o edital fala em 50%, limitado a 5 anos no total)
 #   licenca medica ............ + duracao da licenca, qualquer duracao
 #   varias situacoes .......... somam, sem teto
 # Os rankings do SJR sao ANUAIS, entao o total de anos extras e arredondado
