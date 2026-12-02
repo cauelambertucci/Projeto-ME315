@@ -6,6 +6,7 @@
 - Alessandro Silva - 236928
 - Lucas Medeiros - 266580
 - Guilherme Eiki - 
+- Enzo Caparrós Carvalho - 245720
 
 
 ## Links
