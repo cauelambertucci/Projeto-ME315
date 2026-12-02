@@ -5,7 +5,7 @@
 - Cauê Esteves Lambertucci - 296094
 - Alessandro Silva - 236928
 - Lucas Medeiros - 266580
-- Guilherme Eiki - 
+- Guilherme Eiki - 193924
 - Enzo Caparrós Carvalho - 245720
 
 
