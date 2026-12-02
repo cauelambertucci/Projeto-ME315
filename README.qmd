@@ -5,9 +5,11 @@ format: gfm
 
 ## Integrantes
 
-- NOME 1
-- NOME 2
-- NOME 3
+- Cauê Esteves Lambertucci - 296094
+- Alessandro Silva - 236928
+- Lucas Medeiros - 266580
+- Guilherme Eiki - 
+
 
 ## Links
 
